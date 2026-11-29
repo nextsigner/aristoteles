@@ -16,46 +16,59 @@ Window {
     property int fs: !appRotated?width*0.035:height*0.035
     property var json
     property string tempFolder: ''
-    property int playingFromCache: -1//mediaPlayer.source.indexOf('file:')>=0
+    property int playingFromCache: -1
+    property int positionMin: 0
+    property bool descargando: false
 
 
     Settings {
         id: apps
-        property bool autoLoad: false
         property int volumeValue: 100
         property color fontColor: 'white'
         property color backgroundColor: 'black'
+    }
+    Connections{
+        target: qmlErrorLogger
+        onMessagesChanged:{
+            let msg=qmlErrorLogger.messages[qmlErrorLogger.messages.length-1]
+            if(msg.indexOf('Coul not')){
+                //log.text+='-->Fallo al cargar: '+msg+'<br>'
+            }else{
+                log.text+=''+msg+'<br>'
+            }
+            xLog.visible=true
+        }
     }
     Item {
         Unik {
             id: unikObj
             property string cProject: ''
+            property string uFilePathDownloaded: ''
+            property string uFileNameDownloaded: ''
 
             onDownloadProgress: function(bytesReceived, bytesTotal) {
+                app.descargando=true
                 let msg=""
                 if (bytesTotal > 0) {
                     let percent = (bytesReceived / bytesTotal) * 100;
                     msg="Progreso: " + percent.toFixed(2) + "% (" + bytesReceived + " / " + bytesTotal + " bytes)"
                     console.log(msg);
-                    //statusText.text=msg
                     progressBar.value = bytesReceived / bytesTotal;
                 } else {
                     msg="Descargando... Bytes recibidos: " + bytesReceived
                     console.log(msg);
-                    //statusText.text=msg
                 }
             }
             onDownloadFinished: function(success, filePath) {
+                app.descargando=false
                 let msg=""
                 if (success) {
-                    console.log("¡Archivo descargado en la ruta temporal!: " + filePath);
-                    //txtCentral.text+='\n'+filePath
-                    //log.text=filePath
-                    //log.text+='\nTemp: '+unikObj.getPath(2)
-                    //xLog.visible=true
+                    let ffn=filePath//+'/'+unikObj.uFileNameDownloaded
+                    unikObj.uFilePathDownloaded=filePath
+                    mediaPlayer.source='file:/'+unikObj.uFilePathDownloaded
+                    mediaPlayer.play()
                 } else {
                     msg="Error al descargar el archivo ZIP."
-                    console.log(msg);
                 }
             }
         }
@@ -106,12 +119,34 @@ Window {
 
                             if (deltaX > 0) {
                                 newPosition += jumpTime;
+                                //app.positionMin=newPosition
                                 mediaPlayer.position = Math.min(newPosition, mediaPlayer.duration)
                             } else {
                                 newPosition -= jumpTime;
+                                //app.positionMin=newPosition
                                 mediaPlayer.position = Math.max(newPosition, 0)
                             }
                         }
+        }
+        Rectangle{
+            width: app.fs*6
+            height: width
+            anchors.verticalCenter: parent.verticalCenter
+            visible: false
+            Text{
+                text: 'Ms:'+app.positionMin
+                font.pixelSize: app.fs
+                anchors.centerIn: parent
+            }
+            MouseArea{
+                anchors.fill: parent
+                onClicked: {
+                    mediaPlayer.source='file:/'+unikObj.uFilePathDownloaded
+                    mediaPlayer.play()
+                    log.text+='Reproducciendo: '+(''+mediaPlayer.source).replace(/\//g, '\n\\')
+                    xLog.visible=true
+                }
+            }
         }
         /*Column {
             spacing: app.fs*2
@@ -172,6 +207,18 @@ Window {
 
                 onPressed: (mouse) => updateVolume(mouse.y)
                 onPositionChanged: (mouse) => updateVolume(mouse.y)
+                /*onDoubleClicked: {
+                    let fp=(""+mediaPlayer.source).replace('file:', '')
+                    let fe=unikObj.fileExist(fp)
+                    let del=false
+                    if(fe){
+                        del=unikObj.deleteFile(fp)
+                    }
+                    //txtCentral.text+='fp: '+fp+'<br>'
+                    //txtCentral.text+='del: '+del+'<br>'
+
+
+                }*/
             }
         }
 
@@ -256,6 +303,13 @@ Window {
                 width: xApp.width
                 height: volumeTrack.height-lvAudios.height-markersList.height-progressContainer.height-progressBar.height-parent.spacing*4
                 anchors.horizontalCenter: parent.horizontalCenter
+                /*MouseArea{
+                    anchors.fill: parent
+                    onDoubleClicked: {
+                        mediaPlayer.source=unikObj.uFilePathDownloaded
+                        mediaPlayer.play()
+                    }
+                }*/
                 Text {
                     id: txtCentral
                     text: "" + getMsToString(mediaPlayer.position) + '\n'+getMsToString(mediaPlayer.duration)//+"\nP:"+app.playingFromCache
@@ -266,6 +320,12 @@ Window {
                     horizontalAlignment: Text.AlignHCenter
                     anchors.centerIn: parent
                 }
+                Button{
+                    text: "Recargar"
+                    onClicked: {
+                        xTools.visible=true
+                    }
+                }
             }
             Rectangle {
                 id: progressContainer
@@ -273,9 +333,7 @@ Window {
                 height: app.fs*4
                 border.width: 1
                 border.color: 'white'
-                //anchors.horizontalCenter: parent.horizontalCenter
                 anchors.left: parent.left
-
                 color: {
                     if (mediaPlayer.playbackState === MediaPlayer.PlayingState) {
                         return "red";
@@ -295,14 +353,14 @@ Window {
                 Text {
                     //text: "Reproducido: %" + progressContainer.porcentaje
                     text: {
-                        if (mediaPlayer.playbackState === MediaPlayer.PlayingState) {
+                        if (mediaPlayer.playbackState === MediaPlayer.PlayingState && !app.descargando) {
                             return "Reproduciendo: %" + progressContainer.porcentaje;
-                        } else if (mediaPlayer.playbackState === MediaPlayer.PausedState) {
+                        } else if (mediaPlayer.playbackState === MediaPlayer.PausedState  && !app.descargando) {
                             return "Pausado: %" + progressContainer.porcentaje;
-                        } else if (mediaPlayer.mediaStatus === MediaPlayer.LoadedMedia) {
+                        } else if (mediaPlayer.mediaStatus === MediaPlayer.LoadedMedia  && !app.descargando) {
                             return "Preparado: %100";
                         } else {
-                            return "?";
+                            return "Descargando %"+progressContainer.porcentaje;
                         }
                     }
                     color: {
@@ -370,8 +428,9 @@ Window {
                 from: 0
                 to: 1
                 value: 0
-                visible: app.playingFromCache===1
-                Rectangle{
+                visible: app.descargando
+                //visible: app.playingFromCache===1
+                /*Rectangle{
                     color: 'transparent'
                     border.width: 2
                     border.color: apps.fontColor
@@ -389,7 +448,7 @@ Window {
                             z: parent.z-1
                         }
                     }
-                }
+                }*/
             }
             // --- ListView Horizontal Inferior ---
             ListView {
@@ -413,7 +472,10 @@ Window {
                     rotation: -180
                     MouseArea{
                         anchors.fill: parent
-                        onDoubleClicked: mediaPlayer.position = posicion
+                        onDoubleClicked: {
+                            //app.positionMin=posicion
+                            mediaPlayer.position = posicion
+                        }
                     }
 
                     Column {
@@ -455,6 +517,7 @@ Window {
                 onCurrentIndexChanged: {
                     if (currentItem && mediaPlayer.duration > 0) {
                         var targetPos = model.get(currentIndex).posicion;
+                        //app.positionMin=posicion
                         mediaPlayer.position = Math.min(targetPos, mediaPlayer.duration);
                     }
                 }
@@ -473,18 +536,118 @@ Window {
         }
         MediaPlayer {
             id: mediaPlayer
-            //source: "https://github.com/nextsigner/aristoteles/releases/download/filosof%C3%ADa/1.wav"
             audioOutput: AudioOutput {
                 id: audioOutput
+                volume: apps.volumeValue / 100.0
+            }
+            onPositionChanged:{
+                if(mediaPlayer.position<app.positionMin){
+                    mediaPlayer.position=app.positionMin
+                }
+            }
+            onPlaybackStateChanged: {
+                    if (playbackState === MediaPlayer.StoppedState) {
+                        if (position > 0 && position >= duration) {
+                            console.log("¡Llegó al final de la reproducción!")
+                            if(lvAudios.currentIndex<lvAudios.model.count-1){
+                                lvAudios.currentIndex++
+                            }
+                        }
+                    }
+                }
+            autoPlay: true
+        }
+        MediaPlayer {
+            id: mediaPlayerSys
+            audioOutput: AudioOutput {
+                id: audioOutputSys
                 volume: apps.volumeValue / 100.0
             }
             autoPlay: true
         }
 
         Rectangle{
+            id: xTools
+            color: 'black'
+            width: xApp.width//-volumeHandle.width
+            height: xApp.height
+            anchors.centerIn: parent
+            visible: false
+            Column{
+                spacing: app.fs
+                anchors.centerIn: parent
+                Text{
+                    text: "Herramientas"
+                    font.pixelSize: app.fs*1.5
+                    color: apps.fontColor
+                }
+                Button{
+                    text: "Recargar"
+                    font.pixelSize: app.fs*1.5
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    onClicked: {
+                        let fp=(""+mediaPlayer.source).replace('file:', '')
+                        let fe=unikObj.fileExist(fp)
+                        let del=false
+                        if(fe){
+                            del=unikObj.deleteFile(fp)
+                        }
+                        if(del){
+
+                            let item=app.json.items[lvAudios.currentIndex]
+                            let m0=item.url.split('/')
+                            app.playingFromCache=1
+                            progressBar.visible=true
+                            unikObj.uFileNameDownloaded=m0[m0.length-1]
+                            let descargado=unikObj.downloadGitHubZip(item.url, m0[m0.length-1]);
+                            if(descargado){
+                                mediaPlayer.source='file://'+unikObj.getPath(2)+'/'+m0[m0.length-1]
+                            }else{
+                                log.text+='Ha fallado la descarga del audio: '+item.url+'\n'
+                                xLog.visible=true
+                                return
+                            }
+                            mediaPlayer.play()
+
+                            //log.text+='Archivo eliminado: '+fp+'\n'
+                            //log.text+='Descargar : '+item.url+'\n'
+                            //xLog.visible=true
+                        }
+                    }
+                }
+                Button{
+                    text: "Eliminar Audio"
+                    font.pixelSize: app.fs*1.5
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    onClicked: {
+                        mediaPlayer.stop()
+                        let fp=(""+mediaPlayer.source).replace('file:', '')
+                        let fe=unikObj.fileExist(fp)
+                        let del=false
+                        if(fe){
+                            del=unikObj.deleteFile(fp)
+                        }
+                        if(del){
+                            log.text+='Archivo eliminado: '+fp+'\n'
+                            xLog.visible=true
+                        }
+                    }
+                }
+                Button{
+                    text: "Listo"
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    onClicked: {
+                        xTools.visible=false
+                    }
+                }
+            }
+        }
+        Rectangle{
             id: xLog
             color: 'black'
-            anchors.fill: parent
+            width: xApp.width-volumeHandle.width
+            height: xApp.height
+            anchors.centerIn: parent
             visible: false
             MouseArea{
                 anchors.fill: parent
@@ -495,352 +658,23 @@ Window {
                 width: parent.width-app.fs
                 color: 'white'
                 wrapMode: Text.WordWrap
-                font.pixelSize: 12
+                font.pixelSize: app.fs*2
                 anchors.centerIn: parent
+            }
+            Button{
+                text: "Cerrar"
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                onClicked: xLog.visible=false
             }
         }
     }
-    Component.onCompleted: {
-        apps.autoLoad=false
-        let j={}
-        j.items=[]
-        let item={}
-        item.url="https://github.com/nextsigner/aristoteles/releases/download/filosof%C3%ADa/1.wav"
-        item.tit="Enrique Pedro Mesa\nARISTÓTELES 1/6"
-        item.des="Se introduce a los conceptos de física y metafísica y comienza a explicar la física aristotélica."
-        let marcs=[]
-
-        let marc={}
-        marc.titulo="Introducción a la física"
-        marc.des="Separamos la Física y la Metafísica Aristotélica. Mundo sublunar y supralunar, elementos y ether."
-        marc.ms=0
-        marcs.push(marc)
-
-        marc={}
-        marc.titulo="Teoría Hilemórficas"
-        marc.des="Forma y materia, sustancia primera y sustancia segunda."
-        marc.ms=701000
-        marcs.push(marc)
-
-        marc={}
-        marc.titulo="Teleología y Cambio"
-        marc.des="Potencia y acto."
-        marc.ms=1471000
-        marcs.push(marc)
-
-        marc={}
-        marc.titulo="Teoría de las 4 causas"
-        marc.des="Formal, Material, Eficiente y Final"
-        marc.ms=2081600
-        marcs.push(marc)
-
-        marc={}
-        marc.titulo="RESUMEN FINAL"
-        marc.des="Se explica de manera resumida lo explicado."
-        marc.ms=getHmsToMs(0, 41, 5)
-        marcs.push(marc)
-
-        item.marcs=marcs
-        j.items.push(item)
-
-        //Item 2
-        item={}
-        item.url="https://github.com/nextsigner/aristoteles/releases/download/filosof%C3%ADa/2.wav"
-        item.tit="Enrique Pedro Mesa\nARISTÓTELES 2/6"
-        item.des="Comienza a explicar metafísica aristotélica, axiomas, categorías (principios universales que rigen la realidad física)"
-        marcs=[]
-
-        marc={}
-        marc.titulo="Introducción a la METAFÍSICA"
-        marc.des="¿Qué es la Metafísica? Estudia la realidad en cuanto tal."
-        marc.ms=0
-        marcs.push(marc)
-
-        marc={}
-        marc.titulo="El ENTE"
-        marc.des="¿Qué es un Ente? El verbo SER. Las cosas son en cuanto que SON."
-        marc.ms=getHmsToMs(0, 7, 8)
-        marcs.push(marc)
-
-        marc={}
-        marc.titulo="AXIOMAS Y CATAGORÍAS"
-        marc.des="¿Qué son los Axiomas y Categorías? Principios universales e indemostrables que rigen lo real."
-        marc.ms=getHmsToMs(0, 9, 33)
-        marcs.push(marc)
-
-        marc={}
-        marc.titulo="AXIOMAS"
-        marc.des="Se explican algunos axiomas. Principio de identidad y de NO contradicción."
-        marc.ms=getHmsToMs(0, 11, 48)
-        marcs.push(marc)
-
-        marc={}
-        marc.titulo="CATEGORÍAS"
-        marc.des="Se explican las categorías. Lo que puedo predicar de cualquier cosa. Por ejemplo tiempo y espacio."
-        marc.ms=getHmsToMs(0, 17, 10)
-        marcs.push(marc)
-
-        marc={}
-        marc.titulo="EL PRIMER MOTOR INMOVIL"
-        marc.des="El fundamento del primer movimiento. La idea del infinito."
-        marc.ms=getHmsToMs(0, 19, 29)
-        marcs.push(marc)
-
-        marc={}
-        marc.titulo="LA PERFECCIÓN DEL PRIMER MOTOR"
-        marc.des="La idea de bien. Teleologica de atraidos por la perfección, ACTO PURO SIN POTENCIA que solo se piensa a si mismo."
-        marc.ms=getHmsToMs(0, 32, 14)
-        marcs.push(marc)
-
-        marc={}
-        marc.titulo="RESUMEN FINAL"
-        marc.des="Se explica de manera resumida lo explicado."
-        marc.ms=getHmsToMs(0, 37, 14)
-        marcs.push(marc)
-
-        item.marcs=marcs
-        j.items.push(item)
-
-        //Item 3
-        item={}
-        item.url="https://github.com/nextsigner/aristoteles/releases/download/filosof%C3%ADa/3.wav"
-        item.tit="Enrique Pedro Mesa\nARISTOTELES 3/6"
-        item.des="Epistemología. Conocimiento Aristotélico."
-        marcs=[]
-
-        marc={}
-        marc.titulo="Introducción"
-        marc.des="Nos ponemos en contexto. ¿Cómo se conoce? Reminiscencia Platónica."
-        marc.ms=getHmsToMs(0, 0, 0)
-        marcs.push(marc)
-
-        marc={}
-        marc.titulo="La inducción"
-        marc.des="Comienza con los sentidos. El proceso del conocimiento que va desde los particular a lo general. Ejemplo de la madre, el niño y el perro."
-        marc.ms=getHmsToMs(0, 1, 45)
-        marcs.push(marc)
-
-        marc={}
-        marc.titulo="Introducción: IMAGINACIÓN Y ENTENDIMIENTO"
-        marc.des="Introducción a la imaginación y el entendimiento (agente universal que abstrae y paciente individual que posibilita juicio)."
-        marc.ms=getHmsToMs(0, 7, 50)
-        marcs.push(marc)
-
-        marc={}
-        marc.titulo="Explicación: IMAGINACIÓN Y ENTENDIMIENTO"
-        marc.des="Se explica la imaginación y el entendimiento. Abstracción y se descubre la esencia."
-        marc.ms=getHmsToMs(0, 9, 42)
-        marcs.push(marc)
-
-        marc={}
-        marc.titulo="ENTENDIMIENTOS AGENTE Y PACIENTE"
-        marc.des="¿Porqué el entendimiento agente es universal y el entendimiento paciente es individual?"
-        marc.ms=getHmsToMs(0, 13, 59)
-        marcs.push(marc)
-
-        marc={}
-        marc.titulo="LA LÓGICA"
-        marc.des="¿Qué sería la lógica? Aristóteles ha creado la lógica. Es un MÉTODO para agumentación rigurosa y coherente. Se ocupa de la validez no del contenido. SILOGISMO y FALACIA."
-        marc.ms=getHmsToMs(0, 15, 59)
-        marcs.push(marc)
-
-        marc={}
-        marc.titulo="RESUMEN FINAL"
-        marc.des="Se explica de manera resumida lo explicado."
-        marc.ms=getHmsToMs(0, 23, 45)
-
-        item.marcs=marcs
-        j.items.push(item)
-
-        //Item 4
-        item={}
-        item.url="https://github.com/nextsigner/aristoteles/releases/download/filosof%C3%ADa/4.wav"
-        item.tit="Enrique Pedro Mesa\nARISTOTELES 4/6"
-        item.des="Antropología Aristotélica."
-        marcs=[]
-
-        marc={}
-        marc.titulo="Introducción"
-        marc.des="¿Qué es, cómo es un ser humano?. Se repasa el HILEMORFISMO. Cuerpo y alma son UNO (unión sustanciál conforman la sustancia primera)."
-        marc.ms=getHmsToMs(0, 0, 0)
-        marcs.push(marc)
-
-        marc={}
-        marc.titulo="Sobre el ALMA"
-        marc.des="El alma es mortal. Metáfora: El alma como energía de una batería. El entendimiento AGENTE es INMORTAL"
-        marc.ms=getHmsToMs(0, 4, 4)
-        marcs.push(marc)
-
-        marc={}
-        marc.titulo="Las 3 FACULTADES DEL ALMA"
-        marc.des="Vegetativa, Sensitiva y Intelectiva."
-        marc.ms=getHmsToMs(0, 6, 4)
-        marcs.push(marc)
-
-        marc={}
-        marc.titulo="La FACULTAD VEGETATIVA"
-        marc.des="ATENCIÓN! Aquí se equivoca al decir SENSITIVA al comienzo. La capacidad de alimentarse y estar vivos."
-        marc.ms=getHmsToMs(0, 8, 14)
-        marcs.push(marc)
-
-        marc={}
-        marc.titulo="La FACULTAD SENSITIVA"
-        marc.des="La capacidad de sentir de los animales y humanos que no tienen los vegetales. La capacidad de recibir estímolos nerviosos y desarrollarlos."
-        marc.ms=getHmsToMs(0, 9, 22)
-        marcs.push(marc)
-
-        marc={}
-        marc.titulo="La FACULTAD INTELECTIVA"
-        marc.des="La capacidad del pensamiento racional. Intelección, capacidad superior, esencial y distintiva. Solo exclusiva de los seres humanos."
-        marc.ms=getHmsToMs(0, 12, 12)
-        marcs.push(marc)
-
-        marc={}
-        marc.titulo="RESUMEN FINAL"
-        marc.des="Se explica de manera resumida lo explicado."
-        marc.ms=getHmsToMs(0, 15, 13)
-        marcs.push(marc)
-
-        item.marcs=marcs
-        j.items.push(item)
-
-        //Item 5
-        item={}
-        item.url="https://github.com/nextsigner/aristoteles/releases/download/filosof%C3%ADa/5.wav"
-        item.tit="Enrique Pedro Mesa\nARISTOTELES 5/6"
-        item.des="Ética Aristotélica."
-        marcs=[]
-
-        marc={}
-        marc.titulo="Introducción"
-        marc.des="Ética Teleológica o basada en ella. El DEMONISMO. Desarrollar la esencia para ALCANZAR LA FELICIDAD propia del ser humano."
-        marc.ms=getHmsToMs(0, 0, 0)
-        marcs.push(marc)
-
-        marc={}
-        marc.titulo="La FELICIDAD de la VIDA CONTEMPLATIVA"
-        marc.des="¿Cuál es esta felicidad?. PENSAR. Facultad intelectiva. La vida contemplativa propia de los seres humanos."
-        marc.ms=getHmsToMs(0, 2, 35)
-        marcs.push(marc)
-
-        marc={}
-        marc.titulo="PENSAR ¿EN QUÉ?"
-        marc.des="Lo que nos hace más felices es pensar sobre lo más abstracto, sobre el conocimiento de los seres y el primer motor inmóvil. FILOSOFAR."
-        marc.ms=getHmsToMs(0, 7, 22)
-        marcs.push(marc)
-
-        marc={}
-        marc.titulo="VIRTUDES DIANOÉTICAS"
-        marc.des="Exclusiva de la divinidad. Son las que tienen que ver con el entendimiento, las facultades intelectuales, la sabiduría, reflexxión, comprensión, la argumentación..."
-        marc.ms=getHmsToMs(0, 10, 5)
-        marcs.push(marc)
-
-        marc={}
-        marc.titulo="VIDA CONTEMPLATIVA LIMITADA"
-        marc.des="Imposible de cumplir permanentemente porque tenemos necesidades corporales y sociales."
-        marc.ms=getHmsToMs(0, 11, 33)
-        marcs.push(marc)
-
-        marc={}
-        marc.titulo="¿QUIÉN SERÁ SIEMPRE FELIZ?"
-        marc.des="La absoluta felicidad la tendrá aquél que no tenga ningúna necesidad corporal ni social, ninguna facultad vegetativa ni sensitiva. El primer motor inmovil."
-        marc.ms=getHmsToMs(0, 13, 13)
-        marcs.push(marc)
-
-        marc={}
-        marc.titulo="VIRTUDES ÉTICAS/PRÁCTICAS"
-        marc.des="Las que realizamos en la vida cotidiana en relación con los demás, virtudes con características humanas. Permiten organizar la vida para ganar tiempo para la intelección."
-        marc.ms=getHmsToMs(0, 14, 28)
-        marcs.push(marc)
-
-        marc={}
-        marc.titulo="PRUDENCIA: VIRTUD ÉTICA TÉRMINO MEDIO"
-        marc.des="Un hábito que va a consistir que a travez de la prudencia elija entre 2 extremos el término medio, extremo por defecto y otro por exceso."
-        marc.ms=getHmsToMs(0, 24, 47)
-        marcs.push(marc)
-
-        marc={}
-        marc.titulo="RESUMEN FINAL"
-        marc.des="Se explica de manera resumida lo explicado."
-        marc.ms=getHmsToMs(0, 39, 4)
-        marcs.push(marc)
-
-        item.marcs=marcs
-        j.items.push(item)
-
-        //Item 6
-        item={}
-        item.url="https://github.com/nextsigner/aristoteles/releases/download/filosof%C3%ADa/6.wav"
-        item.tit="Enrique Pedro Mesa\nARISTOTELES 6/6"
-        item.des="Política Aristotélica."
-        marcs=[]
-
-        marc={}
-        marc.titulo="Introducción"
-        marc.des="ZOON POLITIKÓN. Ser humano cono SER SOCIAL POR NATURALEZA."
-        marc.ms=getHmsToMs(0, 0, 0)
-        marcs.push(marc)
-
-        marc={}
-        marc.titulo="EL LOGOS"
-        marc.des="El ser humano desea el LOGOS. La RACIANALIDAD, PENSAMIENTO RACIONAL, COMUNICACCIÓN Y LENGUAJE."
-        marc.ms=getHmsToMs(0, 2, 12)
-        marcs.push(marc)
-
-        marc={}
-        marc.titulo="POLÍTICA REGIDA POR LA TELEOLOGÍA"
-        marc.des="Finalidad o meta, LA POLIS, el fin último de todo proceso social. Conformada por familia, tribu y aldeas."
-        marc.ms=getHmsToMs(0, 5, 27)
-        marcs.push(marc)
-
-        marc={}
-        marc.titulo="LA FELICIDAD COMO FIN"
-        marc.des="Permitiendo que en dicha sociedad se desarrolle la VIRTUD ÉTICA O PRÁCITCA, tendría más tiempo para contemplar la vida y ser feliz."
-        marc.ms=getHmsToMs(0, 7, 54)
-        marcs.push(marc)
-
-        marc={}
-        marc.titulo="EL LEGISLADOR - TEORÍA Y PRÁCTICA"
-        marc.des="El legislador no tiene que se solo un terórico, debe tener conocimientos prácticos regidos por LA PRUDENCIA, INTELIGENCIA PRÁCTICA."
-        marc.ms=getHmsToMs(0, 9, 23)
-        marcs.push(marc)
-
-        marc={}
-        marc.titulo="UN BUEN GOBIERNO"
-        marc.des="El que junta la teoría y la práctica y busca el BIEN COMÚN y posibilitar que cada individuo pueda desarrollar su VIRTUD INDIVIDUAL."
-        marc.ms=getHmsToMs(0, 11, 43)
-        marcs.push(marc)
-
-        marc={}
-        marc.titulo="Resume CLAVE"
-        marc.des="Se resume los dicho anteriormente."
-        marc.ms=getHmsToMs(0, 13, 10)
-        marcs.push(marc)
-
-        marc={}
-        marc.titulo="3 TIPOS DE GOBIERNOS"
-        marc.des="Pueden ser perfectamente justos pero pueden generar CORRUPCIÓN. Las justas: MONARQUÍA (DE UNO), ARISTROCRACIA Y DEMOCRACIA. Formas corruptas: TIRANÍA, OLIGARQUÍA Y DEMAGOGIA."
-        marc.ms=getHmsToMs(0, 13, 49)
-        marcs.push(marc)
-
-        marc={}
-        marc.titulo="RESUMEN FINAL"
-        marc.des="Se explica de manera resumida lo explicado."
-        marc.ms=getHmsToMs(0, 21, 32)
-        marcs.push(marc)
-
-        item.marcs=marcs
-        j.items.push(item)
-
-        app.json=j
-
-        loadDataAudios()
-        loadData(0)
-    }
-
+    Marcadores{}
     Shortcut {
         sequence: 'Esc'
-        onActivated: Qt.quit()
+        onActivated: {
+            Qt.quit()
+        }
     }
     function loadDataAudios(){
         lmAudios.clear()
@@ -851,25 +685,29 @@ Window {
     function loadData(index){
         lm.clear()
         let item=app.json.items[index]
-        //labelTit.text=item.tit
         let m0=item.url.split('/')
-        //unikObj.downloadGitHubZip(item.url, "prueba.wav");
+        if(index===0){
+            app.positionMin=item.marcs[0].ms
+        }else{
+            app.positionMin=0
+        }
         if(unikObj.fileExist(unikObj.getPath(2)+'/'+m0[m0.length-1])){
             mediaPlayer.source='file://'+unikObj.getPath(2)+'/'+m0[m0.length-1]
             app.playingFromCache=2
-            //txtCentral.text+='\nCACHEADO'
         }else{
-            unikObj.downloadGitHubZip(item.url, m0[m0.length-1]);
-            mediaPlayer.source=item.url
             app.playingFromCache=1
-            //txtCentral.text+='\nRED'
+            progressBar.visible=true
+            unikObj.uFileNameDownloaded=m0[m0.length-1]
+            let descargado=unikObj.downloadGitHubZip(item.url, m0[m0.length-1]);
+            if(descargado){
+                mediaPlayer.source='file://'+unikObj.getPath(2)+'/'+m0[m0.length-1]
+            }else{
+                mediaPlayer.source='file://'+unikObj.getPath(2)+'/'+m0[m0.length-1]
+            }
+            mediaPlayer.play()
         }
-        //xLog.visible=true
-        //log.text=JSON.stringify(item, null, 2)
-        //return
         for(var i=0;i<item.marcs.length;i++){
             let marc=item.marcs[i]
-            //log.text=JSON.stringify(marc, null, 2)
             lm.append(lm.addItem(marc.titulo, marc.des,marc.ms))
         }
     }

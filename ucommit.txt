@@ -1,1 +1,1 @@
-Se agrega icono
+Se actualiza main.qml 1
