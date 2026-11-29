@@ -1,1 +1,1 @@
-Se actualiza main.qml 1
+Se actualiza main.qml 2

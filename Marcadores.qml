@@ -244,8 +244,8 @@ Item{
         //Item 6
         addItem(
                     "https://github.com/nextsigner/aristoteles/releases/download/filosof%C3%ADa/6.wav",
-                    item.tit="Enrique Pedro Mesa\nARISTOTELES 6/6",
-                    item.des="Política Aristotélica."
+                    "Enrique Pedro Mesa\nARISTOTELES 6/6",
+                    "Política Aristotélica."
                     )
         addMarc(
                     "Introducción",
