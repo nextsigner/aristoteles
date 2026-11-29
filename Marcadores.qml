@@ -14,7 +14,6 @@ Item{
         addMarc(                    "Introducción a la física",
                 "Separamos la Física y la Metafísica Aristotélica. Mundo sublunar y supralunar, elementos y ether.",
                 0
-                )
         )
 
 
@@ -50,8 +49,7 @@ Item{
         //Item 2
         addItem("https://github.com/nextsigner/aristoteles/releases/download/filosof%C3%ADa/2.wav",
                 "Enrique Pedro Mesa\nARISTÓTELES 2/6",
-                "Comienza a explicar metafísica aristotélica, axiomas, categorías (principios universales que rigen la realidad
- física)"
+                "Comienza a explicar metafísica aristotélica, axiomas, categorías (principios universales que rigen la realidad física)"
                 )
 
 
