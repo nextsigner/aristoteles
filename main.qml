@@ -10,7 +10,7 @@ Window {
     height: Qt.platform.os==='android'?480:1080
     visible: true
     //visibility: 'FullScreen'
-    title: "Hegel"
+    title: "Aristóteles"
     color: 'black'
     property bool appRotated: Qt.platform.os==='android'?Screen.width>Screen.height:Screen.width<Screen.height
     property int fs: !appRotated?width*0.035:height*0.035
@@ -901,7 +901,7 @@ Window {
         running: true
         interval: 1500
         onTriggered: {
-            let g='Hegel, reproductor de audios. '
+            let g='Aristóteles, reproductor de audios. '
             if(apps.vozDetallada) g+='Pasá un dedo por la pantalla para escuchar qué hay. Tocá dos veces para activar. Para pausar o reproducir, usá la barra de color que está abajo del tiempo. En las listas de audios y de marcadores, y en el tiempo, deslizá hacia los costados para cambiar. Para el volumen, deslizá hacia arriba o hacia abajo por el costado derecho. Con TalkBack, deslizá con dos dedos. '
             g+=app.textoAudio(lvAudios.currentIndex)+'.'
             app.iniciado=true

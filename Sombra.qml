@@ -5,7 +5,7 @@ import QtQuick
 //
 // 1) Por qué sin girar: Qt calcula el rectángulo de accesibilidad de un elemento
 //    tomando su esquina (0,0) ya girada y sumándole el ancho y alto SIN girar. En
-//    los elementos con rotation (las listas de Hegel tienen -180, y toda la app
+//    los elementos con rotation (las listas del reproductor tienen -180, y toda la app
 //    gira 90° con la pantalla horizontal) TalkBack los buscaba en otro lugar.
 //    La sombra se ubica exactamente donde se VE el control (mapToItem tiene en
 //    cuenta el giro). El control real va con Accessible.ignored: true.

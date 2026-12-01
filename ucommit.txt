@@ -1,1 +1,1 @@
-main.qml igual al de hegel (accesibilidad)
+Sin referencias a Hegel y ortografía de Marcadores.qml

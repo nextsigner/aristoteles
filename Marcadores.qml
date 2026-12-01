@@ -12,13 +12,13 @@ Item{
                     )
 
         addMarc(                    "Introducción a la física",
-                "Separamos la Física y la Metafísica Aristotélica. Mundo sublunar y supralunar, elementos y ether.",
+                "Separamos la Física y la Metafísica Aristotélica. Mundo sublunar y supralunar, elementos y éter.",
                 0
         )
 
 
         addMarc(
-                    "Teoría Hilemórficas",
+                    "Teoría hilemórfica",
                     "Forma y materia, sustancia primera y sustancia segunda.",
                     701000
                     )
@@ -64,7 +64,7 @@ Item{
                     getHmsToMs(0, 7, 8)
                     )
         addMarc(
-                    "AXIOMAS Y CATAGORÍAS",
+                    "AXIOMAS Y CATEGORÍAS",
                     "¿Qué son los Axiomas y Categorías? Principios universales e indemostrables que rigen lo real.",
                     getHmsToMs(0, 9, 33)
                     )
@@ -80,13 +80,13 @@ Item{
                     getHmsToMs(0, 17, 10)
                     )
         addMarc(
-                    "EL PRIMER MOTOR INMOVIL",
+                    "EL PRIMER MOTOR INMÓVIL",
                     "El fundamento del primer movimiento. La idea del infinito.",
                     getHmsToMs(0, 19, 29)
                     )
         addMarc(
                     "LA PERFECCIÓN DEL PRIMER MOTOR",
-                    "La idea de bien. Teleologica de atraidos por la perfección, ACTO PURO SIN POTENCIA que solo se piensa a si mismo.",
+                    "La idea de bien. Teleológica: atraídos por la perfección, ACTO PURO SIN POTENCIA que solo se piensa a sí mismo.",
                     getHmsToMs(0, 32, 14)
                     )
         addMarc(
@@ -97,7 +97,7 @@ Item{
         //Item 3
         addItem(
                     "https://github.com/nextsigner/aristoteles/releases/download/filosof%C3%ADa/3.wav",
-                    "Enrique Pedro Mesa\nARISTOTELES 3/6",
+                    "Enrique Pedro Mesa\nARISTÓTELES 3/6",
                     "Epistemología. Conocimiento Aristotélico."
                     )
         addMarc(
@@ -107,7 +107,7 @@ Item{
                     )
         addMarc(
                     "La inducción",
-                    "Comienza con los sentidos. El proceso del conocimiento que va desde los particular a lo general. Ejemplo de la madre, el niño y el perro.",
+                    "Comienza con los sentidos. El proceso del conocimiento que va desde lo particular a lo general. Ejemplo de la madre, el niño y el perro.",
                     getHmsToMs(0, 1, 45)
                     )
         addMarc(
@@ -122,12 +122,12 @@ Item{
                     )
         addMarc(
                     "ENTENDIMIENTOS AGENTE Y PACIENTE",
-                    "¿Porqué el entendimiento agente es universal y el entendimiento paciente es individual?",
+                    "¿Por qué el entendimiento agente es universal y el entendimiento paciente es individual?",
                     getHmsToMs(0, 13, 59)
                     )
         addMarc(
                     "LA LÓGICA",
-                    "¿Qué sería la lógica? Aristóteles ha creado la lógica. Es un MÉTODO para agumentación rigurosa y coherente. Se ocupa de la validez no del contenido. SILOGISMO y FALACIA.",
+                    "¿Qué sería la lógica? Aristóteles ha creado la lógica. Es un MÉTODO para la argumentación rigurosa y coherente. Se ocupa de la validez, no del contenido. SILOGISMO y FALACIA.",
                     getHmsToMs(0, 15, 59)
                     )
         addMarc(
@@ -139,12 +139,12 @@ Item{
         //Item 4
         addItem(
                     "https://github.com/nextsigner/aristoteles/releases/download/filosof%C3%ADa/4.wav",
-                    "Enrique Pedro Mesa\nARISTOTELES 4/6",
+                    "Enrique Pedro Mesa\nARISTÓTELES 4/6",
                     "Antropología Aristotélica."
                     )
         addMarc(
                     "Introducción",
-                    "¿Qué es, cómo es un ser humano?. Se repasa el HILEMORFISMO. Cuerpo y alma son UNO (unión sustanciál conforman la sustancia primera).",
+                    "¿Qué es, cómo es un ser humano? Se repasa el HILEMORFISMO. Cuerpo y alma son UNO (en unión sustancial conforman la sustancia primera).",
                     getHmsToMs(0, 0, 0)
                     )
         addMarc(
@@ -162,12 +162,12 @@ Item{
                     )
         addMarc(
                     "La FACULTAD VEGETATIVA",
-                    "ATENCIÓN! Aquí se equivoca al decir SENSITIVA al comienzo. La capacidad de alimentarse y estar vivos.",
+                    "¡ATENCIÓN! Aquí se equivoca al decir SENSITIVA al comienzo. La capacidad de alimentarse y estar vivos.",
                     getHmsToMs(0, 8, 14)
                     )
         addMarc(
                     "La FACULTAD SENSITIVA",
-                    "La capacidad de sentir de los animales y humanos que no tienen los vegetales. La capacidad de recibir estímolos nerviosos y desarrollarlos.",
+                    "La capacidad de sentir de los animales y humanos que no tienen los vegetales. La capacidad de recibir estímulos nerviosos y desarrollarlos.",
                     getHmsToMs(0, 9, 22)
                     )
 
@@ -187,17 +187,17 @@ Item{
         //Item 5
         addItem(
                     "https://github.com/nextsigner/aristoteles/releases/download/filosof%C3%ADa/5.wav",
-                    "Enrique Pedro Mesa\nARISTOTELES 5/6",
+                    "Enrique Pedro Mesa\nARISTÓTELES 5/6",
                     "Ética Aristotélica."
                     )
         addMarc(
                     "Introducción",
-                    "Ética Teleológica o basada en ella. El DEMONISMO. Desarrollar la esencia para ALCANZAR LA FELICIDAD propia del ser humano.",
+                    "Ética teleológica o basada en ella. El EUDEMONISMO. Desarrollar la esencia para ALCANZAR LA FELICIDAD propia del ser humano.",
                     getHmsToMs(0, 0, 0)
                     )
         addMarc(
                     "La FELICIDAD de la VIDA CONTEMPLATIVA",
-                    "¿Cuál es esta felicidad?. PENSAR. Facultad intelectiva. La vida contemplativa propia de los seres humanos.",
+                    "¿Cuál es esta felicidad? PENSAR. Facultad intelectiva. La vida contemplativa propia de los seres humanos.",
                     getHmsToMs(0, 2, 35)
                     )
 
@@ -210,7 +210,7 @@ Item{
                     )
         addMarc(
                     "VIRTUDES DIANOÉTICAS",
-                    "Exclusiva de la divinidad. Son las que tienen que ver con el entendimiento, las facultades intelectuales, la sabiduría, reflexxión, comprensión, la argumentación...",
+                    "Exclusiva de la divinidad. Son las que tienen que ver con el entendimiento, las facultades intelectuales, la sabiduría, reflexión, comprensión, la argumentación...",
                     getHmsToMs(0, 10, 5)
                     )
         addMarc(
@@ -220,7 +220,7 @@ Item{
                     )
         addMarc(
                     "¿QUIÉN SERÁ SIEMPRE FELIZ?",
-                    "La absoluta felicidad la tendrá aquél que no tenga ningúna necesidad corporal ni social, ninguna facultad vegetativa ni sensitiva. El primer motor inmovil.",
+                    "La absoluta felicidad la tendrá aquel que no tenga ninguna necesidad corporal ni social, ninguna facultad vegetativa ni sensitiva. El primer motor inmóvil.",
                     getHmsToMs(0, 13, 13)
                     )
         addMarc(
@@ -230,7 +230,7 @@ Item{
                     )
         addMarc(
                     "PRUDENCIA: VIRTUD ÉTICA TÉRMINO MEDIO",
-                    "Un hábito que va a consistir que a travez de la prudencia elija entre 2 extremos el término medio, extremo por defecto y otro por exceso.",
+                    "Un hábito que va a consistir en que, a través de la prudencia, elija entre 2 extremos el término medio: un extremo por defecto y otro por exceso.",
                     getHmsToMs(0, 24, 47)
                     )
         addMarc(
@@ -242,12 +242,12 @@ Item{
         //Item 6
         addItem(
                     "https://github.com/nextsigner/aristoteles/releases/download/filosof%C3%ADa/6.wav",
-                    "Enrique Pedro Mesa\nARISTOTELES 6/6",
+                    "Enrique Pedro Mesa\nARISTÓTELES 6/6",
                     "Política Aristotélica."
                     )
         addMarc(
                     "Introducción",
-                    "ZOON POLITIKÓN. Ser humano cono SER SOCIAL POR NATURALEZA.",
+                    "ZOON POLITIKÓN. Ser humano como SER SOCIAL POR NATURALEZA.",
                     getHmsToMs(0, 0, 0)
                     )
 
@@ -255,7 +255,7 @@ Item{
 
         addMarc(
                     "EL LOGOS",
-                    "El ser humano desea el LOGOS. La RACIANALIDAD, PENSAMIENTO RACIONAL, COMUNICACCIÓN Y LENGUAJE.",
+                    "El ser humano desea el LOGOS. La RACIONALIDAD, PENSAMIENTO RACIONAL, COMUNICACIÓN Y LENGUAJE.",
                     getHmsToMs(0, 2, 12)
                     )
         addMarc(
@@ -265,12 +265,12 @@ Item{
                     )
         addMarc(
                     "LA FELICIDAD COMO FIN",
-                    "Permitiendo que en dicha sociedad se desarrolle la VIRTUD ÉTICA O PRÁCITCA, tendría más tiempo para contemplar la vida y ser feliz.",
+                    "Permitiendo que en dicha sociedad se desarrolle la VIRTUD ÉTICA O PRÁCTICA, tendría más tiempo para contemplar la vida y ser feliz.",
                     getHmsToMs(0, 7, 54)
                     )
         addMarc(
                     "EL LEGISLADOR - TEORÍA Y PRÁCTICA",
-                    "El legislador no tiene que se solo un terórico, debe tener conocimientos prácticos regidos por LA PRUDENCIA, INTELIGENCIA PRÁCTICA.",
+                    "El legislador no tiene que ser solo un teórico, debe tener conocimientos prácticos regidos por LA PRUDENCIA, INTELIGENCIA PRÁCTICA.",
                     getHmsToMs(0, 9, 23)
                     )
         addMarc(
@@ -279,13 +279,13 @@ Item{
                     getHmsToMs(0, 11, 43)
                     )
         addMarc(
-                    "Resume CLAVE",
-                    "Se resume los dicho anteriormente.",
+                    "Resumen CLAVE",
+                    "Se resume lo dicho anteriormente.",
                     getHmsToMs(0, 13, 10)
                     )
         addMarc(
                     "3 TIPOS DE GOBIERNOS",
-                    "Pueden ser perfectamente justos pero pueden generar CORRUPCIÓN. Las justas: MONARQUÍA (DE UNO), ARISTROCRACIA Y DEMOCRACIA. Formas corruptas: TIRANÍA, OLIGARQUÍA Y DEMAGOGIA.",
+                    "Pueden ser perfectamente justos pero pueden generar CORRUPCIÓN. Las justas: MONARQUÍA (DE UNO), ARISTOCRACIA Y DEMOCRACIA. Formas corruptas: TIRANÍA, OLIGARQUÍA Y DEMAGOGIA.",
                     getHmsToMs(0, 13, 49)
                     )
         addMarc(

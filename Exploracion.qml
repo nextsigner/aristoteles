@@ -1,6 +1,6 @@
 import QtQuick
 
-// MODO EXPLORACIÓN de Hegel. Está siempre activo.
+// MODO EXPLORACIÓN del reproductor. Está siempre activo.
 // Sin TalkBack lo hace todo esta capa. Con TalkBack, Qt no le pasa el dedo a
 // QML: TalkBack elige el control y su sombra (Sombra.qml) llama a mostrar().
 // Es el mismo sistema que se probó en runik-ejemplo:
