@@ -1,1 +1,1 @@
-Se actualiza main.qml 5
+main.qml igual al de hegel (accesibilidad)
