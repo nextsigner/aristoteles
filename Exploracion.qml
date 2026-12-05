@@ -17,6 +17,17 @@ import QtQuick
 //   function subir() { ... }     // deslizar rápido hacia arriba
 //   function bajar() { ... }     // deslizar rápido hacia abajo
 // Un Text sin "voz" se lee igual, como "Texto: ...".
+//
+// LISTAS (ListView): si lo que está bajo el dedo es una ListView o algo de
+// adentro de una, a la descripción se le agrega cómo recorrerla según cómo se
+// VE en pantalla (aunque la lista o la app estén giradas):
+//   vertical   -> "deslizá con dos dedos hacia arriba o hacia abajo"
+//   horizontal -> "deslizá con dos dedos hacia la izquierda o hacia la derecha"
+// Y el arrastre con dos dedos la recorre de a un elemento (o más, si el
+// arrastre es largo). Con TalkBack, TalkBack le pasa ese arrastre a la app
+// como un arrastre de un dedo, y se toma igual.
+// Si la lista tiene siguiente() / anterior() (o derecha() / izquierda() si es
+// horizontal) se usan esas funciones; si no, se cambia su currentIndex.
 
 Item {
     id: ex
@@ -39,6 +50,105 @@ Item {
 
     function tieneVoz(it) { return typeof it.voz === "string" && it.voz !== "" }
     function esTexto(it) { return typeof it.text === "string" && it.text !== "" && typeof it.wrapMode !== "undefined" }
+    // ---------- Listas ----------
+    function esLista(it) {
+        return it !== null && it !== undefined && typeof it.orientation === "number"
+               && typeof it.flickableDirection === "number" && typeof it.positionViewAtIndex === "function"
+    }
+    // ListView que contiene al elemento (o el elemento mismo), hasta raiz
+    function listaDe(it) {
+        while (it) {
+            if (esLista(it)) return it
+            if (it === raiz) break
+            it = it.parent
+        }
+        return null
+    }
+    // ListView (la más interna) que está bajo el punto (x, y) de ex
+    function listaEn(x, y) {
+        if (!raiz || !dentro(raiz, x, y)) return null
+        let it = raiz
+        let p = raiz.mapFromItem(ex, x, y)
+        let lista = null
+        while (it) {
+            if (esLista(it) && it.visible) lista = it
+            let c = it.childAt(p.x, p.y)
+            if (!c) break
+            p = c.mapFromItem(it, p.x, p.y)
+            it = c
+        }
+        return lista
+    }
+    // ¿El eje en el que se desplaza la lista se ve horizontal en la pantalla?
+    function listaSeVeHorizontal(lista) {
+        let a = lista.mapToItem(ex, 0, 0)
+        let b = lista.orientation === ListView.Horizontal ? lista.mapToItem(ex, 100, 0) : lista.mapToItem(ex, 0, 100)
+        return Math.abs(b.x - a.x) >= Math.abs(b.y - a.y)
+    }
+    function ayudaLista(lista) {
+        if (!esLista(lista)) return ""
+        let h = listaSeVeHorizontal(lista)
+        let n = lista.count
+        let cant = n === 1 ? "1 elemento" : n + " elementos"
+        if (h) return d("Lista horizontal de " + cant + ". Para recorrerla, deslizá con dos dedos hacia la izquierda o hacia la derecha",
+                        "Dos dedos a los costados")
+        return d("Lista vertical de " + cant + ". Para recorrerla, deslizá con dos dedos hacia arriba o hacia abajo",
+                 "Dos dedos arriba o abajo")
+    }
+    // Texto de un elemento de la lista: su voz, o los textos que tenga adentro
+    function textoDe(it) {
+        if (!it) return ""
+        if (tieneVoz(it)) return it.voz
+        let t = []
+        let cola = [it]
+        while (cola.length > 0 && t.length < 2) {
+            let x = cola.shift()
+            if (x !== it && x.visible && esTexto(x)) t.push(x.text)
+            for (let i = 0; i < x.children.length; i++) cola.push(x.children[i])
+        }
+        return t.join(". ")
+    }
+    // Arrastre con dos dedos desde (x0, y0) de ex, desplazado (dx, dy).
+    // Devuelve true si había una lista para recorrer.
+    function desplazar(x0, y0, dx, dy) {
+        let lista = listaEn(x0, y0)
+        if (!lista) return false
+        let p0 = lista.mapFromItem(ex, x0, y0)
+        let p1 = lista.mapFromItem(ex, x0 + dx, y0 + dy)
+        let horiz = lista.orientation === ListView.Horizontal
+        let dd = horiz ? p1.x - p0.x : p1.y - p0.y        // a lo largo de la lista (en sus coordenadas)
+        let otro = horiz ? p1.y - p0.y : p1.x - p0.x
+        if (Math.abs(otro) > Math.abs(dd)) {               // se deslizó para el otro lado
+            area.foco = lista; area.marcar()
+            hablar(ayudaLista(lista))
+            return true
+        }
+        let ci = lista.currentItem
+        let tam = ci ? (horiz ? ci.width : ci.height) : (horiz ? lista.width : lista.height)
+        let pasos = Math.max(1, Math.round(Math.abs(dd) / Math.max(1, tam)))
+        moverLista(lista, dd < 0 ? pasos : -pasos)         // arrastrar hacia el principio = avanzar
+        return true
+    }
+    function moverLista(lista, n) {
+        area.foco = lista; area.actual = lista
+        let horiz = lista.orientation === ListView.Horizontal
+        let f = n > 0 ? "siguiente" : "anterior"
+        if (typeof lista[f] !== "function" && horiz) f = n > 0 ? "derecha" : "izquierda"
+        if (typeof lista[f] === "function") {
+            for (let k = 0; k < Math.abs(n); k++) lista[f]()
+        } else {
+            let i = Math.max(0, Math.min(lista.count - 1, lista.currentIndex + n))
+            if (lista.count === 0) hablar(d("La lista está vacía", "Vacía"))
+            else if (i === lista.currentIndex) hablar(n > 0 ? d("Ya estás en el final de la lista", "Final") : d("Ya estás en el principio de la lista", "Principio"))
+            else {
+                lista.currentIndex = i
+                lista.positionViewAtIndex(i, ListView.Contain)
+                hablar(d("Elemento " + (i + 1) + " de " + lista.count + ". ", "") + textoDe(lista.currentItem))
+            }
+        }
+        area.marcar()
+    }
+
     function dentro(it, x, y) { let p = it.mapFromItem(ex, x, y); return p.x >= 0 && p.y >= 0 && p.x <= it.width && p.y <= it.height }
 
     // Elemento que está debajo del punto (x, y) de ex
@@ -46,10 +156,11 @@ Item {
         if (!raiz || !dentro(raiz, x, y)) return null
         let it = raiz
         let p = raiz.mapFromItem(ex, x, y)
-        let conVoz = null, texto = null
+        let conVoz = null, texto = null, lista = null
         while (it) {
             if (tieneVoz(it)) conVoz = it
             else if (!conVoz && esTexto(it)) texto = it
+            if (esLista(it) && it.visible) lista = it
             let c = it.childAt(p.x, p.y)
             if (!c) break
             p = c.mapFromItem(it, p.x, p.y)
@@ -57,14 +168,24 @@ Item {
         }
         if (conVoz) return conVoz
         if (texto) return texto
+        if (lista) return lista
         if (respaldo && respaldo.visible && dentro(respaldo, x, y)) return respaldo
         return null
     }
 
     function describir(it) {
         if (!it) return ""
-        if (tieneVoz(it)) return it.voz
-        return d("Texto: ", "") + it.text
+        let t
+        if (tieneVoz(it)) t = it.voz
+        else if (esLista(it)) t = ""
+        else t = d("Texto: ", "") + it.text
+        // Dentro de una lista: cómo recorrerla
+        let lista = listaDe(it)
+        if (lista && t.indexOf("dos dedos") < 0) {
+            let a = ayudaLista(lista)
+            t = t === "" ? a : t + ". " + a
+        }
+        return t
     }
 
     // Con TalkBack: la sombra del control avisa que TalkBack lo enfocó.
@@ -120,6 +241,7 @@ Item {
         property double t0: 0
         property bool enZona: false        // el dedo se apoyó en la franja de zonaVertical (volumen)
         property bool arrastrandoZona: false
+        property bool listaTb: false       // con TalkBack: arrastre (de dos dedos) que empezó sobre una lista
 
         function tocar(mx, my) {
             let it = ex.itemEn(mx, my)
@@ -140,9 +262,14 @@ Item {
             x0 = m.x; y0 = m.y; t0 = Date.now(); actual = null
             arrastrandoZona = false
             enZona = ex.enZonaVertical(m.x, m.y) && typeof ex.zonaVertical.arrastrar === "function"
+            // Con TalkBack, los toques reales que llegan son arrastres de dos dedos
+            // (o el doble toque): sobre una lista no se explora, se recorre al soltar
+            listaTb = ex.conTalkback() && !enZona && ex.listaEn(m.x, m.y) !== null
+            if (listaTb) return
             tocar(m.x, m.y)
         }
         onPositionChanged: (m) => {
+            if (pressed && listaTb) return
             // Arrastre continuo en la franja del volumen: mueve el valor como un slider
             if (pressed && enZona && ex.raiz) {
                 let p0 = ex.raiz.mapFromItem(ex, x0, y0)
@@ -170,6 +297,12 @@ Item {
             }
             enZona = false
             if (!ex.raiz) return
+            if (listaTb) {
+                listaTb = false
+                // Si no se movió es un toque (doble toque de TalkBack): lo resuelve onClicked
+                if (Math.abs(m.x - x0) + Math.abs(m.y - y0) > ex.fs) ex.desplazar(x0, y0, m.x - x0, m.y - y0)
+                return
+            }
             let dt = Date.now() - t0
             let p0 = ex.raiz.mapFromItem(ex, x0, y0)
             let p1 = ex.raiz.mapFromItem(ex, m.x, m.y)
@@ -194,6 +327,30 @@ Item {
             ex.activarItem(it ? it : foco)
         }
         onEnabledChanged: { foco = null; actual = null; marcar() }
+        onCanceled: { listaTb = false; enZona = false; if (arrastrandoZona) { arrastrandoZona = false; ex.zonaVertical.terminarArrastre() } }
+    }
+
+    // Sin TalkBack: arrastre con dos dedos sobre una lista -> la recorre
+    DragHandler {
+        id: dosDedos
+        target: null
+        minimumPointCount: 2
+        maximumPointCount: 2
+        enabled: ex.activo && !ex.conTalkback()
+        property real px0: 0
+        property real py0: 0
+        property real ultDx: 0
+        property real ultDy: 0
+        onActiveTranslationChanged: { ultDx = activeTranslation.x; ultDy = activeTranslation.y }
+        onActiveChanged: {
+            if (active) {
+                px0 = centroid.pressPosition.x; py0 = centroid.pressPosition.y
+                ultDx = 0; ultDy = 0
+            } else if (Math.abs(ultDx) + Math.abs(ultDy) > ex.fs) {
+                if (!ex.desplazar(px0, py0, ultDx, ultDy))
+                    ex.hablar(ex.d("Acá no hay ninguna lista para recorrer con dos dedos", "Sin lista"))
+            }
+        }
     }
 
     Timer { interval: 300; repeat: true; running: marco.visible; onTriggered: area.marcar() }

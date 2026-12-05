@@ -241,7 +241,7 @@ Window {
                 rotation: -180
 
                 // Modo exploración
-                property string voz: app.d("Lista de audios. " + app.textoAudio(currentIndex) + ". Deslizá hacia la derecha para el siguiente o hacia la izquierda para el anterior. Tocá dos veces para escuchar la descripción",
+                property string voz: app.d("Lista de audios. " + app.textoAudio(currentIndex) + ". Tocá dos veces para escuchar la descripción",
                                            app.textoAudio(currentIndex))
                 function activar() { app.anunciarAudio(currentIndex) }
                 function derecha() { app.cambiarAudio(1) }
@@ -581,7 +581,7 @@ Window {
                 rotation: -180
 
                 // Modo exploración
-                property string voz: app.d("Lista de marcadores. " + app.textoMarcador(currentIndex) + ". Deslizá hacia la derecha para el siguiente o hacia la izquierda para el anterior. Tocá dos veces para ir a este marcador",
+                property string voz: app.d("Lista de marcadores. " + app.textoMarcador(currentIndex) + ". Tocá dos veces para ir a este marcador",
                                            app.textoMarcador(currentIndex))
                 function activar() { app.irAlMarcador(currentIndex) }
                 function derecha() { app.cambiarMarcador(1) }
@@ -874,14 +874,14 @@ Window {
         z: 60
 
         // --- Reproductor ---
-        Sombra { de: lvAudios; activa: !app.capaAbierta; exploracion: exploracion; Accessible.role: Accessible.Slider }
+        Sombra { de: lvAudios; activa: !app.capaAbierta; exploracion: exploracion; Accessible.role: Accessible.List }
         Sombra { de: botonHerramientas; activa: !app.capaAbierta; exploracion: exploracion; Accessible.role: Accessible.Button }
         Sombra { de: casillaDetallada; activa: !app.capaAbierta; exploracion: exploracion; Accessible.role: Accessible.CheckBox; Accessible.checkable: true; Accessible.checked: apps.vozDetallada }
         Sombra { de: txtCentral; activa: !app.capaAbierta; exploracion: exploracion; Accessible.role: Accessible.Slider }
         Sombra { de: touchArea; activa: !app.capaAbierta; exploracion: exploracion; Accessible.role: Accessible.Button }
         Sombra { de: progressBar; activa: !app.capaAbierta && app.descargando; exploracion: exploracion; Accessible.role: Accessible.ProgressBar }
         Sombra { de: txtLocal; activa: !app.capaAbierta; exploracion: exploracion; Accessible.role: Accessible.StaticText }
-        Sombra { de: markersList; activa: !app.capaAbierta; exploracion: exploracion; Accessible.role: Accessible.Slider }
+        Sombra { de: markersList; activa: !app.capaAbierta; exploracion: exploracion; Accessible.role: Accessible.List }
         Sombra { de: volumeTrack; activa: !app.capaAbierta; exploracion: exploracion; Accessible.role: Accessible.Slider }
 
         // --- Herramientas (solo se ven con Herramientas abierta) ---

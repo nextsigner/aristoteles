@@ -36,7 +36,17 @@ Item {
     readonly property string texto: {
         if (!de) return ""
         let v = (typeof de.voz === "string" && de.voz !== "") ? de.voz : (typeof de.text === "string" ? de.text : "")
-        return String(v).replace(/^(Botón|Control deslizante|Casilla), /, "").replace(/<br>/g, ". ")
+        v = String(v).replace(/^(Botón|Control deslizante|Casilla), /, "").replace(/<br>/g, ". ")
+        // Si es una lista (o está adentro de una): cómo recorrerla con dos dedos
+        if (exploracion && typeof exploracion.listaDe === "function") {
+            let l = exploracion.listaDe(de)
+            if (l && v.indexOf("dos dedos") < 0) {
+                let n = l.count, o = l.orientation, rot = l.rotation   // para que se actualice
+                let a = exploracion.ayudaLista(l)
+                v = v === "" ? a : v + ". " + a
+            }
+        }
+        return v
     }
 
     visible: activa && de !== null && de.visible
